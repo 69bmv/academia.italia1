@@ -563,8 +563,14 @@ const PL=(u,i)=>LNK('Playlist '+(i+1)+' ↗',u);
 const LPL=(title,arr)=>`<div class="mt-3"><div class="text-[12px] font-bold text-emerald-700 mb-1.5" dir="ltr">${title}</div><div class="flex flex-wrap gap-2">${arr.map((u,i)=>PL(u,i)).join('')}</div></div>`;
 const yt='https://youtube.com/playlist?list=';
 
+function langLevel(){
+ return LBOX('🎯 مستوى اللغة المطلوب',
+  LP('أغلب الجامعات بتطلب مستوى <b>B2</b>، وده معناه تقريباً:')+
+  `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3" dir="ltr"><div class="border border-emerald-200 bg-emerald-50 rounded-lg p-3"><div class="font-extrabold text-[13px] text-emerald-800">TOEFL iBT</div><div class="text-[12px] text-slate-700 mt-1">B2 = <b>72</b> (النظام القديم) أو <b>4 / 6</b> (النظام الجديد)</div><div class="text-[11px] text-slate-600 mt-0.5">وفيه جامعات بتطلب <b>4.5 / 6</b></div></div><div class="border border-sky-200 bg-sky-50 rounded-lg p-3"><div class="font-extrabold text-[13px] text-sky-800">IELTS Academic</div><div class="text-[12px] text-slate-700 mt-1">بعض الجامعات بتقبل <b>5.5</b></div><div class="text-[11px] text-slate-600 mt-0.5">وجامعات تانية بتطلب <b>6</b></div></div></div>`+
+  LNOTE('الدرجة المطلوبة بتختلف من جامعة للتانية وعلى حسب شروط كل جامعة، فراجع شروط الجامعة اللي هتقدم عليها قبل ما تحجز الامتحان.'));
+}
 function langStart(){
- return LBOX('أولاً: إزاي تبدأ تحضير للغة الإنجليزية؟',
+ return langLevel()+LBOX('أولاً: إزاي تبدأ تحضير للغة الإنجليزية؟',
   LP('قبل ما تبدأ تحل امتحانات، لازم تعرف أنت محتاج توصل لمستوى إيه. لو الجامعة طالبة B2، يبقى هدفك الأساسي إنك توصل للمستوى ده فعلاً، مش مجرد إنك تحفظ إجابات نموذجية للامتحان.')+
   `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3" dir="ltr">${[['B1','مستوى متوسط'],['B2','فوق المتوسط'],['C1','متقدم'],['C2','إتقان مرتفع']].map(([a,b])=>`<div class="text-center bg-sky-50 border border-sky-100 rounded-lg py-2"><div class="font-extrabold text-sky-700">${a}</div><div class="text-[10px] text-slate-600" dir="rtl">${b}</div></div>`).join('')}</div>`+
   `<div class="text-[12px] font-bold mt-4 mb-1">اشتغل على الأربع مهارات الأساسية:</div>`+
@@ -580,7 +586,7 @@ function langIelts(){
  const off=[['British Council','https://takeielts.britishcouncil.org/'],['IDP IELTS','https://ielts.idp.com/'],['IELTS Official','https://ielts.org/'],['Cambridge English','https://www.cambridgeenglish.org/']];
  return LBOX('القسم الأول: IELTS Academic',
    LP('امتحان IELTS Academic بيقيس مستواك في اللغة من خلال أربع مهارات: Listening وReading وWriting وSpeaking. الدرجة النهائية من <b>0 إلى 9</b>، وكل جامعة بتحدد الدرجة المطلوبة (مثلاً 5.5 أو 6 أو 6.5 أو أعلى)، وممكن تشترط كمان حد أدنى في كل مهارة.')+
-   LNOTE('قبل ما تبدأ التحضير، اعرف الدرجة المطلوبة من الجامعة نفسها.'))+
+   LNOTE('قبل ما تبدأ التحضير، اعرف الدرجة المطلوبة من الجامعة نفسها. بعض الجامعات بتقبل 5.5 وجامعات تانية بتطلب 6.'))+
   LBOX('أفضل كورس تبدأ بيه',LP('أفضل بداية منظمة للتحضير هي كورس جامعة Queensland على منصة edX. هيعرفك كل جزء في الامتحان وشكل الأسئلة وإزاي تتعامل مع كل نوع، ويديك نصائح واستراتيجيات مهمة. اكتب ملاحظاتك وأنت بتتابع الكورس ومتكتفيش بالمشاهدة.')+`<div class="mt-2">${LNK('كورس Queensland على edX ↗','https://www.edx.org/learn/test-prep/the-university-of-queensland-ielts-academic-test-preparation')}</div>`)+
   LBOX('أفضل قنوات YouTube للتحضير (بالترتيب)',LGRID(ch.map(c=>LITEM(c[0],c[1],c[2],c[3]))))+
   LBOX('خطط مذاكرة IELTS',LP('فيه خطط مذاكرة منظمة تقدر تمشي عليها بدل ما تذاكر بشكل عشوائي.')+`<div class="mt-2">${LNK('خطة المذاكرة ↗',yt+'PLtNAQ6Bi8JoUQRyLvVrm-ZCbRKlr-fDjY')}</div>`)+
@@ -605,9 +611,10 @@ function langToefl(){
   ['4','Speaking','حتى 11 سؤالاً','~8 دقائق',['Listen and Repeat','Take an Interview'],'تسمع جملة وتعيدها بنطق دقيق، وتجاوب عن أسئلة في شكل مقابلة بصورة واضحة وطبيعية.']];
  const sc=[['6','C2'],['5.5','C1'],['5','C1'],['4.5','B2'],['4','B2'],['3.5','B1'],['3','B1'],['2.5','A2'],['2','A2'],['1.5','A1'],['1','A1']];
  const prep=[['ETS Official – المصدر الرسمي','الموقع الرسمي للامتحان: مصادر التحضير الرسمية ونماذج الأسئلة وخطط المذاكرة.','https://www.ets.org/toefl/test-takers/ibt/prepare.html','رسمي'],['TOEFL TestReady','من أهم المنصات الرسمية: تدريبات واختبارات ومتابعة للأداء وتحديد نقاط الضعف. ابدأ بيها علشان تفهم مستواك.','https://testready.ets.org/','رسمي'],['Arno','تدريبات متوافقة مع تحديث 2026، اختبارات تجريبية وتقييم بالذكاء الاصطناعي لبعض المهارات.','https://goarno.io/toefl',''],['TestPrep USA – Question Bank','Question Bank بتختار فيه القسم ونوع السؤال ومستوى الصعوبة.','https://www.testprepusa.net/qbank/toefl',''],['TestPrep Europe','اختبارات تجريبية كاملة متوافقة مع 2026 وتدريبات Reading وListening التكيفيين، وSpeaking وWriting.','https://www.testprepeurope.com/practice-tests/toefl',''],['Official TOEFL Test Prep with Study.com','برنامج تحضير رسمي بالتعاون بين ETS وStudy.com للتحديث الجديد.','https://www.ets.org/newsroom/toefl-studycom-partnership.html','رسمي'],['TestPrep Guides','نموذج تجريبي مجاني بنظام 2026 يغطي أنواع الأسئلة الجديدة في الأقسام الأربعة.','https://www.testprepguides.com/toefl/practice-test/','مجاني']];
- const ytc=[['Ace Your TOEFL','للتعرف على التحديثات الجديدة وشرح أنواع الأسئلة والاستراتيجيات لكل Section (Reading وListening وSpeaking وWriting). مناسبة لو لسه بتتعرف على النظام الجديد.','https://www.youtube.com/@AceYourTOEFL','الأفضل'],['Tech TOEFL','قناة إضافية للشروحات والتدريبات.','https://youtube.com/@techtoefl',''],['TOEFL Practice Playlist','قائمة تشغيل إضافية للتدريب على أنواع الأسئلة.',yt+'PLub_qDbo3FKnQ7TSWMG4Znt8T0sTwq5yo','']];
+ const ytc=[['Ace Your TOEFL','للتعرف على التحديثات الجديدة وشرح أنواع الأسئلة والاستراتيجيات لكل Section (Reading وListening وSpeaking وWriting). مناسبة لو لسه بتتعرف على النظام الجديد.','https://www.youtube.com/@AceYourTOEFL','الأفضل'],['Tech TOEFL','قناة إضافية للشروحات والتدريبات.','https://youtube.com/@techtoefl',''],['TSTPrep','قناة تحضير TOEFL إضافية.','https://youtube.com/@tstprep?si=T8CjdZAKSAK8hf74',''],['TOEFL Practice Playlist','قائمة تشغيل إضافية للتدريب على أنواع الأسئلة.',yt+'PLub_qDbo3FKnQ7TSWMG4Znt8T0sTwq5yo','']];
  return LBOX('القسم الثاني: TOEFL iBT',
    LP('امتحان TOEFL iBT من أشهر اختبارات اللغة الإنجليزية وبتقبله جامعات كتير حول العالم. زي IELTS، بيقيس أربع مهارات: Reading وListening وWriting وSpeaking.')+
+   LNOTE('المطلوب غالباً B2: يعني 72 في النظام القديم أو 4/6 في الجديد، وفيه جامعات بتطلب 4.5/6.')+
    LNOTE('⚠️ حصل تحديث كبير على TOEFL بداية من <b>21 يناير 2026</b>: اتغير شكل الأسئلة ونظام التقييم وطريقة الامتحان. اتأكد إن المصادر اللي بتستخدمها متوافقة مع نظام 2026، لأن مصادر كتير لسه بتشرح النظام القديم.'))+
   LBOX('نظام امتحان TOEFL الجديد 2026',LP('الامتحان بقى أكثر اختصاراً وتفاعلاً، وبيستخدم <b>Adaptive Testing</b> في قسمي Reading وListening، يعني صعوبة بعض الأسئلة بتتغير حسب أدائك في الجزء السابق. بيتكون من 4 Sections بالترتيب:')+
    `<div class="space-y-2 mt-3">${secs.map(s=>`<div class="border border-slate-200 rounded-lg p-3 bg-slate-50"><div class="flex items-center gap-2 flex-wrap"><span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center">${s[0]}</span><span class="font-extrabold text-[13px]" dir="ltr">${s[1]}</span><span class="text-[10px] font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">${s[2]}</span><span class="text-[10px] font-bold text-violet-700 bg-violet-100 px-2 py-0.5 rounded">${s[3]}</span></div><p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">${s[5]}</p><div class="flex flex-wrap gap-1.5 mt-2" dir="ltr">${s[4].map(x=>`<span class="text-[10px] bg-white border border-slate-200 rounded px-2 py-0.5">${x}</span>`).join('')}</div></div>`).join('')}</div>`+
@@ -620,6 +627,19 @@ function langToefl(){
    LNOTE('متفترضش إن كل جامعة هتطلب نفس الدرجة؛ راجع شروط الجامعة نفسها وهل بتقبل النظام الجديد والدرجة المطلوبة فيه.')+
    `<div class="mt-2">${LNK('المصدر الرسمي للدرجات والمقارنة مع CEFR وIELTS ↗','https://www.ets.org/toefl/institutions/ibt/score-scale-update.html')}</div>`)+
   LBOX('أفضل مصادر التحضير للـ TOEFL الجديد',LGRID(prep.map(p=>LITEM(p[0],p[1],p[2],p[3]))))+
+  LBOX('📚 تيستات وماتريالز مجانية (من الطلاب)',
+   LP('مصادر جمعها طلاب جربوها. خد بالك: بعض الفيديوهات وقتها أقل من وقت التيست الحقيقي، فظبط التايمر بنفسك.')+
+   `<div class="mt-2">${LGRID([
+    LITEM('TOEFL Resources','ماتريالز Reading وSpeaking، وفيديوهات تيبس وتريكس، وحوالي 8 تيستات على السكشنين دول.','https://www.toeflresources.com/'),
+    LITEM('TOEFL Reading: 13 تيست (YouTube)','13 تيست على سكشن Reading بس. اظبط التايمر بنفسك لأن وقت الفيديو أقل من وقت التيست الحقيقي.','https://www.youtube.com/watch?v=xvMNW_209sc&list=PLDysj-2jpdTvCubIN9KlcS3Sxy7w3WFH8&index=8'),
+    LITEM('TOEFL Listening: 13 تيست (YouTube)','13 تيست على سكشن Listening، وتقدر تحلها بوقت الفيديو عادي.','https://www.youtube.com/watch?v=MHXaRK-b2_k&list=PLDysj-2jpdTtsniblszfWEGsfHbFOFBYD&index=6'),
+    LITEM('TSTPrep','شوية practice sets مش كتير، بس ديجيتال وحلوة ومش محتاج تظبط ليها تايمر.','https://tstprep.com/'),
+    LITEM('Magoosh','تدريب ديجيتال، فيه امتحان واحد بس فري.','https://magoosh.com/'),
+    LITEM('ETS – Preparing Students','7 امتحانات كاملة فري من ETS.','https://www.ets.org/toefl/teachers-advisors-agents/ibt/teaching/preparing-students.html','رسمي'),
+    LITEM('Arno – TOEFL iBT Practice للفورمات الجديد 2026','منصة التدريب المتوافقة مع نظام 2026.','https://share.google/KCg64kuC4bXA81Sgh'),
+    LITEM('Google Drive – ملفات ومواد','فولدر فيه مواد تحضير مشاركة.','https://drive.google.com/drive/folders/1F9AeTDBCrtI2URZx4wPTEtap6XEEsMB-?usp=drive_link')
+   ])}</div>`)+
+  LBOX('🧰 أدوات مساعدة للتدريب',LP('منصات وأدوات تفيدك خصوصاً في Speaking وWriting والتدريب المتكرر:')+`<div class="mt-2 flex flex-wrap gap-2" dir="ltr">${['My TOEFL','Arno','PrepEx','My Speaking Score','Elsa Speech Analyzer'].map(x=>`<span class="text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg px-3 py-1.5">${x}</span>`).join('')}</div>`)+
   LBOX('قنوات YouTube للتحضير للـ TOEFL',LGRID(ytc.map(p=>LITEM(p[0],p[1],p[2],p[3]))))+
   LBOX('إزاي تحضر للـ TOEFL؟',LP('نفس فكرة IELTS: اشتغل الأول على مستواك الحقيقي في اللغة، وبعدها ابدأ التدريب على أنواع الأسئلة الجديدة. ركز على:')+LUL(['تحسين الاستماع وفهم المحادثات بسرعة.','القراءة وفهم النصوص المختلفة.','تعلم تكوين الجمل بصورة صحيحة.','التدرب على كتابة الإيميلات والمناقشات الأكاديمية.','تحسين النطق والتحدث بدون تردد.','التدرب على Listen and Repeat بشكل متكرر.'])+LP('بعد ما تتعرف على كل نوع أسئلة، حل تدريبات منفصلة لكل Section، وبعدها انتقل للاختبارات التجريبية الكاملة.')+LGOOD('الأهم إنك متعتمدش على حفظ الإجابات، لأن الامتحان بيقيس قدرتك الفعلية على استخدام اللغة.'));
 }
