@@ -841,7 +841,7 @@ function applyLang(){
  document.querySelectorAll('[data-h]').forEach(e=>e.innerHTML=t(e.dataset.h));
  document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
  document.getElementById('langBtn').textContent=lang==='ar'?'English':'عربي';
- pills();render();renderSch();renderProgs();renderLang();renderSteps();renderRate();titleM();if(curCall&&!document.getElementById('modal').classList.contains('hidden'))drawM(cur);
+ pills();render();renderSch();renderProgs();renderLang();renderSteps();renderRate();aiInit();titleM();if(curCall&&!document.getElementById('modal').classList.contains('hidden'))drawM(cur);
 }
 let RT={c:[0,0,0,0,0],mine:0,msg:'',err:0};
 const RB='https://abacus.jasoncameron.dev/',RNS='academiaitalia-9f3k2x';
@@ -855,6 +855,135 @@ function rateVote(i){
  if(RT.mine){RT.msg=t('rateDone');RT.err=0;renderRate();return}
  fetch(RB+'hit/'+RNS+'/rate'+i).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{RT.c[i-1]=+d.value||RT.c[i-1]+1;RT.mine=i;try{localStorage.setItem('rate_mine',String(i))}catch(e){}RT.msg=t('rateThanks');RT.err=0;renderRate()}).catch(()=>{RT.msg=t('rateErr');RT.err=1;renderRate()});
 }
+// ===== AI Assistant (works locally; optional LLM through a Cloudflare Worker) =====
+// To switch on the real AI model: deploy worker.js (see instructions) and paste its URL here.
+const AI_URL='';
+const AI={hist:[],busy:false};
+const aN=x=>(x||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+const aEsc=x=>String(x).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const AI_ALIAS=[['بوليمي','politecnico di milano'],['بوليتو','politecnico di torino'],['بوليتكنيكو ميلانو','politecnico di milano'],['بوليتكنيكو تورينو','politecnico di torino'],['روما تري','roma tre'],['تور فيرجاتا','tor vergata'],['فورو ايطاليكو','foro italico'],['فيديريكو','federico'],['بارثينوب','parthenope'],['بيكوكا','bicocca'],['ميلان','=university of milan'],['بولونيا','bologna'],['بادوفا','padova|padua'],['بادوا','padova|padua'],['تورينو','=university of turin'],['سابينزا','sapienza'],['روما','sapienza'],['بيزا','pisa'],['جنوا','genoa'],['نابولي','naples'],['باليرمو','palermo'],['بافيا','pavia'],['فلورنسا','florence'],['تريستا','trieste'],['تريستي','trieste'],['فينيسيا','venice'],['فوسكاري','venice'],['فيرونا','verona'],['بيرجامو','bergamo'],['بريشيا','brescia'],['ترينتو','trento'],['سيينا','siena'],['سيينه','siena'],['بيروجا','perugia'],['ساليرنو','salerno'],['باري','bari'],['كالياري','cagliari'],['ساساري','sassari'],['بارما','parma'],['ماركي','marche'],['ميسينا','messina'],['ماتشيراتا','macerata'],['تيرامو','teramo'],['كامبانيا','campania'],['فانفيتيلي','campania'],['فوجيا','foggia'],['مودينا','modena'],['فيرارا','ferrara'],['كاتانيا','catania'],['كالابريا','calabria'],['اودينيه','udine'],['اودين','udine'],['تاسكيا','tuscia'],['سالينتو','salento'],['كاميرينو','camerino'],['كاسينو','cassino'],['انسوبريا','insubria'],['بولزانو','bozen'],['لاكويلا','aquila'],['بيسكارا','pescara'],['باسيليكاتا','basilicata'],['بيدمونت','piedmont'],['padua','padova|padua'],['padova','padova|padua']].map(([a,b])=>[aN(a),b]).sort((x,y)=>y[0].length-x[0].length);
+const AI_KW=[[/ذكاء اصطناعي|ذكاء الاصطناعي|\bai\b|artificial intelligence/,['artificial intelligence',' ai','ai ']],[/هندسه حاسبات|حاسبات|كمبيوتر|computer/,['computer']],[/برمجه|علوم الحاسب|computer science|informatics/,['computer science','informatics']],[/بيانات|data/,['data']],[/سيبراني|امن المعلومات|cyber/,['cyber']],[/روبوت|robot/,['robot']],[/طب |طبي|medic/,['medic']],[/صيدله|pharm/,['pharm']],[/تمريض|nursing/,['nursing']],[/اسنان|dent/,['dent']],[/قانون|حقوق|law|legal/,['law','legal']],[/اقتصاد|econom/,['econom']],[/ماليه|تمويل|finance/,['finance']],[/ادار|management|business/,['management','business']],[/تسويق|marketing/,['marketing']],[/تصميم|design/,['design']],[/عماره|معماري|architect/,['architect']],[/نفس|psycholog/,['psycholog']],[/كيمياء|chemi/,['chemi']],[/فيزياء|physics/,['physics']],[/رياضيات|math/,['math']],[/بيئه|environment/,['environment']],[/طاقه|energy/,['energy']],[/زراع|agri/,['agri']],[/اغذيه|غذاء|تغذيه|food|nutrition/,['food','nutrition']],[/احياء|بيولوجي|biolog/,['biolog']],[/تكنولوجيا حيويه|biotech/,['biotech']],[/ميكانيك|mechanic/,['mechanic']],[/كهرباء|كهربائيه|electric/,['electric']],[/الكترونيات|electronic/,['electronic']],[/مدني|civil/,['civil']],[/طيران|فضاء|aerospace|aeronautic/,['aerospace','aeronautic']],[/سيارات|automotive/,['automotive']],[/سياحه|tourism/,['tourism']],[/لغات|language/,['language']],[/سياسه|politic/,['politic']],[/علاقات دوليه|international relations/,['international']],[/علوم/,['science']],[/هندسه|engineering/,['engineering']]];
+const AI_STOP=new Set('the and for what which programs program master masters bachelor bachelors university universities deadline deadlines fee fees accept accepts open close closes when how much are there any with about tell list ielts moi toefl requirement requirements language apply application italy italian can you does the this that have has from and who where give show'.split(' '));
+const AI_KB=[
+ [/توفل|\btoefl\b|ايلتس|\bielts\b|مستوي اللغه|شهاده اللغه|\bb2\b|english proficiency/,'🗣️ مستوى اللغة:\n• أغلب الجامعات بتطلب مستوى B2.\n• TOEFL iBT (النظام الجديد 2026): المطلوب غالباً 4 out of 6 أو 4.5 out of 6 على حسب الجامعة.\n• IELTS Academic: بعض الجامعات بتقبل 5.5 وجامعات تانية بتطلب 6.\n• فيه برامج بتقبل MOI أو English Proficiency بدل الشهادة.\nراجع شروط الجامعة نفسها، وفي تاب "تحضير اللغة" مصادر وخطط مذاكرة كاملة.'],
+ [/كشف حساب|حساب بنكي|\bbank\b/,'🏦 كشف الحساب البنكي للفيزا: لازم يكون فيه 10200 يورو أو ما يعادلها بالمصري، وينفع يبقى باسمك أو باسم أي حد من قرايبك لحد الدرجة الرابعة.'],
+ [/(^|\s)(ال)?دوف(?=\s|$|[؟?!.,،])|\bdov\b|dichiarazione/,'📄 الدوف (DOV): تحتاج شهادات ابتدائي/اعدادي/ثانوي، وشهادة التعليم العالي وبيان الدرجات، وصورة الباسبور، والـ summary بتاع universitaly. لو معاك الـ summary بتعملها ببلاش، ولو مش معاك تكلفتها 5800 جنيه. التفاصيل في تاب "Italia step by step".'],
+ [/توثيق|\bvfs\b|ختم النسر|خارجيه|ترجمه الشهادات/,'📜 توثيق الشهادات: شهادات ابتدائي واعدادي وثانوي مطلوب فيها ختم النسر بس (من غير ترجمة ولا توثيق خارجية). شهادات التعليم العالي: استخراج من الكلية، ختم أمين عام الجامعة، توثيق الخارجية، ترجمة للإيطالي، توثيق VFS. توثيق ورقتين في VFS بـ 3000 جنيه (تحديث ديسمبر 2026). التفاصيل في "Italia step by step".'],
+ [/بحث (ال)?اجتماعي|تضامن|social research/,'👨‍👩‍👧 البحث الاجتماعي: بيطلب قيد عائلي، شهادة سلبية، بطايق/شهادات ميلاد، بيان قيد دراسي، ومفردات مرتب. بعده امضاءات وأختام التضامن ومحافظة القاهرة وتوثيق الخارجية وترجمة للإيطالي. توثيقه في VFS بيتم بعد السفر لإيطاليا بس. التفاصيل في "Italia step by step".'],
+ [/فيزا|\bvisa\b|ورق|اوراق|مستندات|\bdocuments\b/,'🛂 ورق الفيزا (Study Visa D) باختصار: صورة المعاد ووصل الدفع، الباسبور وأول صفحة، الـ Application form، التأمين، صور حديثة، كشف حساب (10200 يورو أو ما يعادلها)، HR letter، حجز طيران وفندق، الـ DOV، شهادات الجامعة، شهادة اللغة، Cover letter وCV. التفاصيل كاملة في تاب "Italia step by step".'],
+ [/سنتس|cent-?s|tolc|اختبار قبول|cents/,'🧪 CEnT-S/TOLC: بعض الجامعات بتطلبه (زي بادوفا وبولونيا وبافيا وسيينا وبوليتو وبوليمي)، وبعضها لأ (زي مارتشي وباليرمو وجنوا وتريستي). الكارت بتاع كل جامعة بيوضح ده.'],
+ [/بريانرول|pre-?enrol|تسجيل مباشر|universitaly/,'📝 Direct Pre-Enrollment: بعض الجامعات بتسمح بالتسجيل المبدئي المباشر على Universitaly. اللي عليها العلامة دي بتظهر في كارت الجامعة أو في البرنامج.']
+];
+function aiFind(q){
+ const n=aN(q),r={unis:new Set(),level:null,cert:null,kw:[],words:[],open:false,fee:false,deadline:false};
+ let rest=' '+n+' ';
+ AI_ALIAS.forEach(([a,b])=>{if(rest.includes(a)){b.split('|').forEach(x=>r.unis.add(x));rest=rest.split(a).join(' ')}});
+ const names=[...new Set([...PROGRAMS.map(p=>p.uni),...CALLS.map(c=>c.name)])];
+ names.forEach(nm=>{const l=nm.toLowerCase();if(rest.includes(l)){r.unis.add('='+l);rest=rest.split(l).join(' ')}});
+ const tok=nm=>nm.toLowerCase().replace(/["']/g,' ').split(/[^a-z]+/).filter(w=>w.length>=4&&!/^(university|polytechnic|politecnico|free|luigi|della|degli|southern|eastern|reggio|emilia|lazio|aldo|moro|milano|rome|naples)$/.test(w));
+ names.forEach(nm=>tok(nm).forEach(w=>{{const re=new RegExp('\\b'+w+'\\b','g');if(re.test(rest)){r.unis.add(w);rest=rest.replace(new RegExp('\\b'+w+'\\b','g'),' ')}}}));
+ if(/ماستر|ماجستير|master/.test(n))r.level='m';else if(/بكالوريوس|بكالريوس|bachelor|undergrad/.test(n))r.level='b';
+ if(/ايلتس|ielts/.test(n))r.cert='ielts';else if(/\bmoi\b|ام او اي|medium of instruction/.test(n))r.cert='moi';else if(/english proficiency/.test(n))r.cert='english proficiency';else if(/توفل|toefl/.test(n))r.cert='toefl';
+ AI_KW.forEach(([re,alts])=>{if(re.test(' '+n+' ')){r.kw.push(alts);rest=rest.replace(re,' ')}});
+ r.words=rest.split(/[^a-z]+/).filter(w=>w.length>=3&&!AI_STOP.has(w)&&!r.kw.some(g=>g.some(a=>a.includes(w))));
+ r.open=/مفتوح|مفتوحه|بتفتح|تفتح|فتح|open/.test(n);r.fee=/رسوم|مصاريف|فلوس|fee|cost|price|سعر/.test(n);r.deadline=/ميعاد|موعد|مواعيد|بتقفل|تقفل|قفل|اخر|deadline|close|closing/.test(n);
+ return r;
+}
+const aiUniOk=(name,set)=>{const l=name.toLowerCase();for(const u of set){if(u[0]==='='?l===u.slice(1):l.includes(u))return true}return false};
+function aiRetrieve(q){
+ const r=aiFind(q),R={r,kb:[],calls:[],progs:[]};
+ const n=aN(q);
+ AI_KB.forEach(([re,tx_])=>{if(re.test(n))R.kb.push(tx_)});
+ const hasU=r.unis.size>0,hasF=!!(r.level||r.cert||r.kw.length||r.words.length);
+ if(hasU)R.calls=CALLS.filter(c=>aiUniOk(c.name,r.unis));
+ if(hasF||hasU){
+  R.progs=PROGRAMS.filter(p=>{
+   if(hasU&&!aiUniOk(p.uni,r.unis))return false;
+   if(r.level&&DK(p.degree)!==r.level)return false;
+   if(r.cert&&!(p.lang||'').toLowerCase().includes(r.cert))return false;
+   const nm=p.prog.toLowerCase()+' ';
+   if(!r.kw.every(g=>g.some(a=>nm.includes(a))))return false;
+   if(!r.words.every(w=>nm.includes(w)))return false;
+   return true;
+  });
+  R.filtered=hasF;
+ }
+ if(!hasU&&!hasF&&(r.open||r.deadline||r.fee))R.calls=CALLS.filter(c=>c.st==='OPEN'||c.st==='UPCOMING').slice(0,15);
+ return R;
+}
+const aiAr=()=>lang==='ar';
+const aiSt=c=>({OPEN:aiAr()?'مفتوح ✅':'OPEN',UPCOMING:aiAr()?'لسه هيفتح ⏳':'UPCOMING',CLOSED:aiAr()?'مقفول ❌':'CLOSED',NA:aiAr()?'غير محدد':'N/A'}[c.st]);
+function aiFmtCall(c){
+ const o=(c.others||[]).slice(0,4).join(' | ');
+ return `🏛️ ${c.name} – ${c.call}\n📅 ${c.start||'?'} → ${c.end||(aiAr()?'غير محدد':'N/A')} (${aiSt(c)})\n💶 ${c.fee||'-'}  |  🗣️ ${c.lang||'-'}${o?'\nℹ️ '+o:''}`;
+}
+function aiFmtProg(p){return `• ${p.prog} — ${p.uni} (${DK(p.degree)==='m'?(aiAr()?'ماستر':'Master'):(aiAr()?'بكالوريوس':'Bachelor')}) | ${p.lang||'-'} | ${p.deadline||'-'}`}
+function aiLocal(R){
+ const out=[],ar=aiAr(),r=R.r;
+ R.kb.slice(0,2).forEach(x=>out.push(x));
+ if(R.calls.length){
+  out.push((ar?'📌 مواعيد التقديم:':'📌 Application calls:')+'\n\n'+R.calls.slice(0,r.unis.size?8:12).map(aiFmtCall).join('\n\n'));
+ }
+ if(R.progs.length&&(R.filtered||R.calls.length)){
+  const m=R.progs.filter(p=>DK(p.degree)==='m').length,b=R.progs.length-m,lim=R.filtered?15:0;
+  out.push((ar?`📚 لقيت ${R.progs.length} برنامج (${m} ماستر، ${b} بكالوريوس)`:`📚 Found ${R.progs.length} programmes (${m} master, ${b} bachelor)`)+(lim?':\n'+R.progs.slice(0,lim).map(aiFmtProg).join('\n')+(R.progs.length>lim?(ar?`\n… و${R.progs.length-lim} برنامج كمان، استخدم فلتر الماستر/البكالوريوس في الموقع للقايمة الكاملة.`:`\n… and ${R.progs.length-lim} more, use the Master/Bachelor tabs for the full list.`):''):(ar?'. اكتب اسم تخصص أو شهادة لو عايز تفاصيل (مثلاً: برامج AI بتقبل MOI).':'.')));
+ }else if(R.filtered&&!R.progs.length)out.push(ar?'ملقيتش برامج بالمواصفات دي في بيانات الموقع. جرب كلمة تانية أو شيل شرط.':'No matching programmes in the site data. Try another keyword.');
+ if(!out.length)out.push(ar?'ممكن أساعدك في: مواعيد التقديم والرسوم لأي جامعة، البحث عن برامج حسب التخصص أو شهادة اللغة (IELTS / MOI)، وشرح خطوات الفيزا والتوثيق. جرب مثلاً: "ميعاد قفل بولونيا" أو "برامج AI بتقبل MOI".':'I can help with application dates and fees, finding programmes by subject or language certificate, and visa/legalization steps. Try: "Bologna deadline" or "AI programmes accepting MOI".');
+ return out.join('\n\n')+(R.kb.length||R.calls.length||R.progs.length?'\n\n'+(ar?'⚠️ دي بيانات الموقع، اتأكد دايماً من موقع الجامعة الرسمي.':'⚠️ Based on the site data; always verify on the official university site.'):'');
+}
+function aiContext(R){
+ const L=[];
+ R.kb.forEach(x=>L.push('INFO: '+x.replace(/\n/g,' ')));
+ R.calls.slice(0,12).forEach(c=>L.push(`CALL: ${c.name} | ${c.call} | opens ${c.start||'?'} | closes ${c.end||'n/a'} | status ${c.st} | fee ${c.fee} | language ${c.lang} | CEnT-S/TOLC ${c.cents==='y'?'required':c.cents==='p'?'some programs':c.cents==='n'?'not required':'unknown'} | ${(c.others||[]).join('; ')} | ${c.subj||''}`));
+ R.progs.slice(0,40).forEach(p=>L.push(`PROGRAM: ${p.prog} | ${p.uni} | ${DK(p.degree)==='m'?'Master':'Bachelor'} | language ${p.lang} | min GPA ${p.gpa} | deadline ${p.deadline} | fee ${p.fee} | ${p.notes||''}`));
+ if(R.progs.length>40)L.push(`(${R.progs.length-40} more programmes not shown)`);
+ L.push('TODAY: '+new Date().toISOString().slice(0,10));
+ return L.join('\n').slice(0,9000);
+}
+async function aiAnswer(q){
+ const R=aiRetrieve(q);
+ if(AI_URL){
+  try{
+   const res=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,context:aiContext(R),history:AI.hist.slice(-6),lang})});
+   if(res.ok){const d=await res.json();if(d&&d.answer)return d.answer}
+  }catch(e){}
+ }
+ return aiLocal(R);
+}
+function aiAdd(role,text){
+ const box=document.getElementById('aiMsgs');if(!box)return null;
+ const d=document.createElement('div');
+ d.className='max-w-[88%] rounded-2xl px-3 py-2 text-[12px] leading-relaxed whitespace-pre-line '+(role==='u'?'bg-emerald-600 text-white self-start':'bg-slate-100 text-slate-800 self-end');
+ d.innerHTML=aEsc(text).replace(/\n/g,'<br>');
+ box.appendChild(d);box.scrollTop=box.scrollHeight;return d;
+}
+async function aiSend(txt){
+ const inp=document.getElementById('aiIn'),q=(txt||inp.value).trim();
+ if(!q||AI.busy)return;inp.value='';AI.busy=true;
+ aiAdd('u',q);const w=aiAdd('b','…');
+ const a=await aiAnswer(q);
+ w.innerHTML=aEsc(a).replace(/\n/g,'<br>');
+ AI.hist.push({role:'user',content:q},{role:'assistant',content:a.slice(0,600)});
+ AI.busy=false;document.getElementById('aiMsgs').scrollTop=1e9;
+}
+function aiToggle(){
+ const p=document.getElementById('aiPanel');p.classList.toggle('hidden');p.classList.toggle('flex');
+ if(!p.classList.contains('hidden')&&!AI.started){AI.started=true;aiAdd('b',aiAr()?'أهلاً! أنا مساعد Academia Italia 🇮🇹\nاسألني عن مواعيد وشروط الجامعات، أو دوّر على برامج حسب التخصص وشهادة اللغة، أو اسأل عن خطوات الفيزا.':'Hi! I am the Academia Italia assistant 🇮🇹\nAsk me about university deadlines and requirements, search programmes by subject or language certificate, or ask about visa steps.')}
+}
+function aiInit(){
+ const old=document.getElementById('aiRoot');if(old)old.remove();AI.started=false;
+ const sug=aiAr()?['إيه الجامعات المفتوحة دلوقتي؟','برامج AI بتقبل MOI','ميعاد قفل بولونيا','رسوم التقديم في بادوفا','إزاي أجهز ورق الفيزا؟']:['Which universities are open now?','AI programmes accepting MOI','Bologna deadline','Padova application fee','Visa documents'];
+ const d=document.createElement('div');d.id='aiRoot';
+ d.innerHTML=`<button id="aiBtn" onclick="aiToggle()" aria-label="AI Assistant" class="fixed bottom-4 left-4 z-40 flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-full shadow-lg ps-3 pe-4 py-3">🤖 <span>${aiAr()?'اسأل المساعد':'Ask AI'}</span></button>
+ <div id="aiPanel" class="hidden fixed bottom-20 left-3 right-3 sm:right-auto sm:w-96 z-50 h-[70vh] max-h-[560px] bg-white rounded-2xl shadow-2xl border border-slate-200 flex-col overflow-hidden" dir="${aiAr()?'rtl':'ltr'}">
+  <div class="px-4 py-3 bg-emerald-700 text-white flex items-center justify-between"><div class="font-extrabold text-sm">🤖 Academia Italia AI</div><button onclick="aiToggle()" class="w-7 h-7 rounded-full bg-white/20 font-bold">✕</button></div>
+  <div id="aiMsgs" class="flex-1 overflow-y-auto p-3 flex flex-col gap-2"></div>
+  <div class="px-3 pt-1 flex gap-1.5 overflow-x-auto" style="scrollbar-width:none">${sug.map(s=>`<button onclick="aiSend(this.textContent)" class="shrink-0 text-[10.5px] bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-full px-2.5 py-1">${aEsc(s)}</button>`).join('')}</div>
+  <form onsubmit="aiSend();return false" class="p-3 flex gap-2"><input id="aiIn" autocomplete="off" placeholder="${aiAr()?'اكتب سؤالك...':'Type your question...'}" class="flex-1 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"/><button class="px-4 rounded-lg bg-emerald-600 text-white text-sm font-bold">➤</button></form>
+ </div>`;
+ document.body.appendChild(d);
+}
+
 function toggleLang(){lang=lang==='ar'?'en':'ar';try{localStorage.setItem('lang',lang)}catch(e){}applyLang()}
 applyLang();
 rateLoad();
