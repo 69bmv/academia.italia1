@@ -857,7 +857,7 @@ function rateVote(i){
 }
 // ===== AI Assistant (works locally; optional LLM through a Cloudflare Worker) =====
 // To switch on the real AI model: deploy worker.js (see instructions) and paste its URL here.
-const AI_URL='';
+const AI_URL='https://withered-dawn-8a46.ykhairy781.workers.dev';
 const AI={hist:[],busy:false};
 const aN=x=>(x||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
 const aEsc=x=>String(x).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
