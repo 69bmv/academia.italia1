@@ -566,6 +566,35 @@ function renderProgs(){
  document.getElementById('secC').innerHTML=`<div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm"><h2 class="text-base font-bold mb-2" dir="rtl">${ln[0].replace(/&/g,'&amp;').replace(/</g,'&lt;')}</h2><div dir="rtl" class="text-start">${fmtTxt(SCH_TXT.cents)}</div></div>`;
  const li=SCH_TXT.imat.split('\n');
  document.getElementById('secI').innerHTML=`<div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm"><h2 class="text-base font-bold mb-2" dir="rtl">${li[0].replace(/&/g,'&amp;').replace(/</g,'&lt;')}</h2><div dir="rtl" class="text-start">${fmtTxt(SCH_TXT.imat)}</div></div>`;
+ document.getElementById('secI').innerHTML+=imatExtra();
+}
+function imatExtra(){
+ const A=(t,u)=>`<a href="${u}" target="_blank" rel="noopener noreferrer" class="text-sky-700 underline font-semibold" dir="ltr">${t}</a>`;
+ const UL=a=>`<ul class="list-disc ms-6 space-y-1 text-[12px] text-slate-700 leading-relaxed">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ const H=t=>`<h4 class="font-extrabold text-[12.5px] mt-4 mb-1">${t}</h4>`;
+ const P=t=>`<p class="text-[12px] text-slate-700 leading-relaxed mt-1.5">${t}</p>`;
+ const S=(t,b)=>`<details class="bg-white rounded-xl border border-slate-200 shadow-sm mt-3"><summary class="cursor-pointer px-4 py-3 text-[13px] font-extrabold text-slate-900">${t}</summary><div class="px-4 pb-4">${b}</div></details>`;
+ const L=a=>UL(a.map(x=>A(x[0],x[1])));
+ const prep=L([['IMAT Academy','https://www.imatacademy.org/'],['IMAT Buddy','https://imatbuddy.com/'],['EnterMedSchool','https://entermedschool.com/'],['Med School EU','https://www.medschool.eu/'],['IMAT Dojo','https://imatdojo.com/resources'],['Mito – Learn IMAT','https://imatlearn.com/'],['Locomotive – IMAT Course','https://thisislocomotive.com/imat-course/'],['IMAT Arena – Telegram','https://t.me/IMAT_ARENA']]);
+ const K='https://www.khanacademy.org/';
+ const free=H('Biology')+L([['Khan Academy',K+'science/biology'],['Amoeba Sisters','https://www.youtube.com/@AmoebaSisters'],['Biology LibreTexts','https://bio.libretexts.org/'],['Ninja Nerd','https://www.youtube.com/@NinjaNerdOfficial']])+
+  H('Chemistry')+L([['Khan Academy',K+'science/chemistry'],['Chemguide','https://www.chemguide.co.uk/'],['The Organic Chemistry Tutor','https://www.youtube.com/@TheOrganicChemistryTutor']])+
+  H('Physics & Mathematics')+L([['Khan Academy – Physics',K+'science/physics'],['The Physics Classroom','https://www.physicsclassroom.com/'],['Khan Academy – Math',K+'math']])+
+  H('Logical Reasoning')+L([['AssessmentDay','https://www.assessmentday.co.uk/'],['Practice Aptitude Tests','https://www.practiceaptitudetests.com/']])+
+  H('خطة مذاكرة مجانية')+L([['IMAT Study Planner','https://entermedschool.com/imat-study-planner']]);
+ const books=H('Biology')+UL(['Campbell Biology','Essential Cell Biology','Cambridge International AS & A Level Biology'])+H('Chemistry')+UL(['Chemistry – Raymond Chang','Chemistry: The Central Science','Cambridge International AS & A Level Chemistry'])+H('Physics')+UL(['College Physics – OpenStax','Physics – Giancoli'])+H('Mathematics')+UL(['OpenStax College Algebra','OpenStax Precalculus'])+
+  H('الكتب المجانية')+L([['Biology','https://openstax.org/details/books/biology-2e'],['Chemistry','https://openstax.org/details/books/chemistry-2e'],['Physics','https://openstax.org/details/books/college-physics-2e'],['Mathematics','https://openstax.org/subjects/math']])+P('مش لازم تشتري كل الكتب، اختار مصدر أساسي لكل مادة واشتغل معاه على حل الامتحانات السابقة.');
+ const past=L([['EnterMedSchool – Past Papers','https://entermedschool.com/imat-papers'],['IMAT Academy – Past Papers','https://www.imatacademy.org/en/imat-past-papers'],['IMATPrep','https://imatprep.in/resources.html'],['IMAT Dojo','https://imatdojo.com/resources'],['IMAT Competitive','https://www.imat-competitive.com/mocks'],['IMAT Guide','https://imatguide.com/'],['AcadIMAT','https://practice.acadimat.com/pricing/']])+P('نصيحتي تبدأ بالامتحانات السابقة من 2023 لحد 2026، وبعدها تحل Mock Tests عشان تتدرب على الوقت وتعرف مستواك.');
+ const cut=[['Cagliari',61.5],['Bari',69.9],['Catania',69.9],['Tor Vergata – Rome',70.7],['Messina',71.1],['Parma',71.5],['Padua',72.9],['Marche',73.0],['Turin',73.7],['Pavia',75.3],['Bologna',77.9],['Milan',80.6]];
+ const scores=P('فئة Non-EU Abroad، طب بشري 2026:')+`<table class="w-full text-[12px] mt-2" dir="ltr"><tr class="font-bold border-b"><td class="py-1">University</td><td>Score / 90</td></tr>${cut.map(x=>`<tr class="border-b border-slate-100"><td class="py-1">${x[0]}</td><td>${x[1].toFixed(1)}</td></tr>`).join('')}</table>`+P('الأرقام استرشادية وغير رسمية، ومش كل الجامعات مذكورة، وممكن تختلف حسب مرحلة القبول. '+A('مصدر درجات القبول','https://www.imatacademy.org/en/imat-cut-off-scores'))+
+  H('طب الأسنان باللغة الإنجليزية')+P('من الجامعات اللي بتقدمه:')+UL(['Sapienza University of Rome','University of Siena'])+P('ودرجة القبول بتختلف عن الطب البشري حسب عدد الأماكن والمنافسة.');
+ const req=H('الثانوية العامة المصرية')+P('لو مكمل 12 سنة تعليم، تقدر تقدم بشكل مباشر، بشرط استيفاء شروط الجامعة والتخصص.')+
+  H('American Diploma')+UL(['المسار الأول: High School Diploma + اجتياز 3 امتحانات AP مختلفة، بدرجة 3 على الأقل في كل امتحان، في مواد مناسبة للتخصص.','المسار التاني: لو معندكش الـ 3 APs، ممكن تستكمل بسنة جامعية كاملة، بشرط قبول الجامعة الإيطالية للمسار ده والنجاح في كل امتحانات السنة.'])+
+  H('IG')+P('لو مخلص O-Level بس فمش مؤهل للتقديم المباشر، وقدامك:')+UL(['3 مواد A-Level بدرجة Pass على الأقل في كل مادة.','Foundation Year معتمدة.','سنة جامعية كاملة في مصر والنجاح في كل موادها، حسب تقييم الجامعة.'])+
+  H('IB')+UL(['IB Diploma كاملة.','12 سنة تعليم.','24 نقطة على الأقل.','استيفاء المواد المطلوبة للتخصص.'])+P('ومش محتاج سنة تحضيرية أو جامعية لو مستوفي الشروط.')+
+  H('معادلة الشهادة')+P('حسب الجامعة ممكن تحتاج CIMEA أو Declaration of Value (DOV) أو مستندات تقييم تانية الجامعة بتقبلها. راجع الشروط قبل ما تدفع أي رسوم.');
+ const steps=`<ol class="list-decimal ms-6 space-y-1 text-[12px] text-slate-700">${['التأكد من أهلية الشهادة الدراسية.','اختيار الجامعة والتخصص.','التحضير لامتحان IMAT.','تجهيز الأوراق ومعادلة الشهادة المطلوبة.','التسجيل في الامتحان.','عمل Pre-enrollment على Universitaly.','أداء الامتحان وانتظار النتيجة.','استكمال إجراءات القبول والفيزا.'].map(x=>`<li>${x}</li>`).join('')}</ol>`+P('معادلة الشهادة مش معناها ضمان القبول، لأن القبول النهائي بيعتمد على نتيجة الامتحان والترتيب وعدد الأماكن.');
+ return `<div dir="rtl" class="text-start">${P('كل سؤال في الامتحان فيه 5 اختيارات.')}${S('🌐 مواقع التحضير',prep)}${S('🆓 مصادر المذاكرة المجانية',free)}${S('📚 الكتب المقترحة',books)}${S('📝 امتحانات سابقة و Mock Tests',past)}${S('📊 درجات القبول 2026 وطب الأسنان',scores)}${S('🎓 شروط المؤهل ومعادلة الشهادة',req)}${S('✅ خطوات التقديم',steps)}</div>`;
 }
 // ===== Language Prep (IELTS / TOEFL) =====
 let langSub='start';
@@ -773,9 +802,15 @@ function renderSteps(){
   'توثيق الخارجية','ترجمة البحث للإيطالي',
   'توثيق البحث في VFS Italy (<b>ملحوظة مهمة جداً:</b> لا يتم توثيق البحث إلا بعد السفر لإيطاليا إن شاء الله، عشان لو تم التوثيق قبل السفر جايز جداً يتم سحب الفيزا ودا عن تجربة)'
  ]);
- const body=
+  const sEq=SP('<b>بالنسبة للـ DOV:</b> لطلاب الـ IG والـ American Diploma، بيتعمل في السفارة الإيطالية في البلد الأم للمدرسة، حسب جهة إصدار الشهادة.')+SP('البدائل اللي ممكن تستخدمها حسب متطلبات الجامعة:')+SUL(['CIMEA','UK ENIC','WEST'])+
+  SH('text-blue-700','1- نظام الـ IG (IGCSE)')+SP('لو إنت خريج IG ومخلص الـ O-Level بس، فإنت مش مؤهل للتقديم المباشر على البكالوريوس في إيطاليا، وقدامك 3 حلول عشان تبقى مؤهل:')+SOL(['تعدّي 3 مواد A-Level، وتجيب Pass على الأقل في كل مادة، مع مراعاة المواد المطلوبة للتخصص.','تدرس سنة تحضيرية (Foundation Year) معتمدة.','تخلّص سنة أولى جامعة في مصر وتنجح في كل مواد السنة.'])+SNOTE('الحل التالت ممكن يكون بديل للحلين اللي فاتوا، حسب شروط الجامعة الإيطالية وتقييمها لشهادتك.')+
+  SH('text-green-700','2- نظام الـ IB (International Baccalaureate)')+SP('لو إنت خريج IB، تقدر تقدم على البكالوريوس في إيطاليا بشكل مباشر بشرط:')+SUL(['تكون حاصل على شهادة الـ IB Diploma كاملة.','تكون مخلص 12 سنة تعليم على الأقل.','تكون جايب 24 نقطة على الأقل لاستيفاء شروط الدبلومة.','تكون مكمّل متطلبات الـ TOK والـ EE والـ CAS.','تكون مستوفي شروط المواد المطلوبة للتخصص.'])+SP('ومش هتحتاج سنة تحضيرية أو سنة جامعة لو مستوفي كل شروط القبول.')+SNOTE('شهادات الـ IB Course Certificates لوحدها مش بديل عن الدبلومة الكاملة.')+
+  SH('text-orange-600','3- نظام الـ American Diploma')+SP('لو إنت خريج American Diploma، لازم تستوفي شروط الشهادة والمواد والامتحانات الإضافية المطلوبة من الجامعة الإيطالية، زي الـ APs.')+SP('ولو عندك نقص في سنوات التعليم أو بعض متطلبات التأهيل، ممكن تعوّضه بسنة جامعية أو سنة تحضيرية معتمدة، حسب شروط الجامعة.')+
+  SNOTE('<b>مهم جدًا:</b> كل جامعة ليها شروطها الخاصة، ومعادلة الشهادة مش معناها بالضرورة إنك اتقبلت في التخصص، لأن ممكن يكون فيه شروط إضافية أو امتحان قبول.');
+  const body=
   `<div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm"><h2 class="text-base font-bold">🇮🇹 Italia step by step</h2><p class="text-[12px] text-slate-600 leading-relaxed mt-1">دليل خطوة بخطوة من أول الفيزا لحد البحث الاجتماعي والتوثيقات. افتح كل قسم بالترتيب.</p><p class="text-[11.5px] text-slate-500 mt-1">لو حد استفاد من الملف دا بأي شكل، يدعيلي ربنا يصلحلي حالي :)</p></div>`+
-  SSEC('📍 أماكن مهمة هتروحلها أكتر من مرة',s1,true)+
+  SSEC('🎓 معادلة الشهادات الدولية (IG / IB / American) والتقديم على البكالوريوس',sEq)+
+   SSEC('📍 أماكن مهمة هتروحلها أكتر من مرة',s1,true)+
   SSEC('🎉 جاتلك الفيزا الحمد لله؟',s2)+
   SSEC('🛂 الورق المطلوب للفيزا',s3,true)+
   SSEC('📄 الورق المطلوب للـ DOV',s4)+
@@ -994,5 +1029,18 @@ rateLoad();
  fetch(U.replace('%s',seen?'get':'hit')).then(r=>r.ok?r.json():{value:0}).then(d=>{const v=+d.value;if(v>0){document.getElementById('visN').textContent=v.toLocaleString('en-US');document.getElementById('visBar').classList.remove('hidden');try{localStorage.setItem('vc_seen','1')}catch(e){}}}).catch(()=>{});})();
 </script>
 
+<div id="fbGate" dir="rtl" role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.92);display:none;align-items:center;justify-content:center;padding:20px">
+<div style="background:#fff;color:#0f172a;border-radius:16px;padding:24px;max-width:340px;width:100%;text-align:center">
+<h2 style="font-size:18px;font-weight:800;margin-bottom:8px">تابع Academia Italia 🇮🇹</h2>
+<p style="font-size:13px;margin-bottom:16px">عشان تدخل الموقع، تابع صفحتنا على فيسبوك الأول.</p>
+<a id="fbGo" href="https://www.facebook.com/share/1KWs7Pc3ij/" target="_blank" rel="noopener noreferrer" style="display:block;background:#1877f2;color:#fff;font-weight:700;border-radius:10px;padding:11px">متابعة الصفحة على فيسبوك</a>
+<button id="fbIn" disabled style="width:100%;margin-top:10px;border:1px solid #cbd5e1;border-radius:10px;padding:11px;font-weight:700;opacity:.45">تابعت الصفحة، دخّلني</button>
+</div></div>
+<script>(function(){var g=document.getElementById('fbGate'),b=document.getElementById('fbIn'),h=document.documentElement;
+try{if(localStorage.getItem('fbOk'))return}catch(e){}
+g.style.display='flex';h.style.overflow='hidden';
+var others=[].filter.call(document.body.children,function(x){return x!==g});others.forEach(function(x){x.inert=true});
+document.getElementById('fbGo').addEventListener('click',function(){b.disabled=false;b.style.opacity=1});
+b.addEventListener('click',function(){try{localStorage.setItem('fbOk','1')}catch(e){}g.style.display='none';h.style.overflow='';others.forEach(function(x){x.inert=false})});})();</script>
 </body>
 </html>
